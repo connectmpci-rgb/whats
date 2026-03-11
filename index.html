@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Aizawl Minute</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+<style>
+
+body{
+background:#f6f2e9;
+max-width:480px;
+margin:auto;
+font-family:system-ui;
+padding-bottom:80px;
+}
+
+.header{
+background:#228B22;
+padding:14px;
+text-align:center;
+position:relative;
+}
+
+.header h1{
+font-family:"Monotype Corsiva",cursive;
+margin:0;
+color:white;
+}
+
+.tagline{
+font-size:12px;
+color:white;
+}
+
+.cart-top{
+position:absolute;
+right:10px;
+top:10px;
+text-align:center;
+cursor:pointer;
+color:white;
+}
+
+.cart-icon{
+font-size:22px;
+}
+
+.cart-text{
+font-size:12px;
+color:white;
+}
+
+.product-card{
+background:white;
+border-radius:12px;
+padding:10px;
+text-align:center;
+}
+
+.product-img{
+width:100%;
+height:130px;
+object-fit:contain;
+cursor:pointer;
+}
+
+.qty-box{
+display:flex;
+justify-content:center;
+gap:6px;
+margin-top:6px;
+}
+
+.qty-btn{
+width:26px;
+height:26px;
+border:none;
+background:#eee;
+}
+
+.btn-danger{
+background:#228B22;
+border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>Aizawl Minute</h1>
+
+<div class="tagline">
+Order now, at your door in minutes
+</div>
+
+<div class="cart-top">
+
+<div class="cart-icon">🛒</div>
+
+<div class="cart-text" id="cartCountText">
+View Cart (0)
+</div>
+
+</div>
+
+</div>
+
+<div class="container mt-2">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+
+let cart=[]
+let productData=[]
+
+function updateCartCount(){
+document.getElementById("cartCountText").innerText="View Cart ("+cart.length+")"
+}
+
+function App(){
+
+const [products,setProducts]=React.useState([])
+const [qty,setQty]=React.useState({})
+
+React.useEffect(()=>{
+
+window.setProducts=setProducts
+
+if(window.loadProductsFromFirebase){
+window.loadProductsFromFirebase()
+}
+
+},[])
+
+function addToCart(p,i){
+
+let quantity=qty[i]||1
+
+cart.push({
+name:p.name,
+qty:quantity
+})
+
+updateCartCount()
+alert("Added to cart")
+
+}
+
+function inc(i){
+setQty({...qty,[i]:(qty[i]||1)+1})
+}
+
+function dec(i){
+
+if((qty[i]||1)>1){
+setQty({...qty,[i]:qty[i]-1})
+}
+
+}
+
+return(
+
+<div>
+
+<div className="row">
+
+{products.map((p,i)=>(
+
+<div className="col-4 mb-3" key={i}>
+
+<div className="product-card">
+
+<img
+src={p.image}
+className="product-img"
+/>
+
+<div>{p.name}</div>
+
+<div>₹{p.price-p.discount}</div>
+
+<div className="qty-box">
+
+<button className="qty-btn" onClick={()=>dec(i)}>-</button>
+<div>{qty[i]||1}</div>
+<button className="qty-btn" onClick={()=>inc(i)}>+</button>
+
+</div>
+
+<button
+className="btn btn-danger w-100 mt-2"
+onClick={()=>addToCart(p,i)}
+>
+
+Add to Cart
+
+</button>
+
+</div>
+
+</div>
+
+))}
+
+</div>
+
+</div>
+
+)
+
+}
+
+ReactDOM.render(<App/>,document.getElementById("root"))
+
+</script>
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js"
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js"
+
+const firebaseConfig = {
+apiKey: "AIzaSyDZ78nM_pYJrwJTvA9OY0YQLNIijVZZt9c",
+authDomain: "aizawlminute-57aa5.firebaseapp.com",
+projectId: "aizawlminute-57aa5",
+storageBucket: "aizawlminute-57aa5.appspot.com",
+messagingSenderId: "630648941968",
+appId: "1:630648941968:web:e59b445133ea2ca8fa1715"
+}
+
+const app = initializeApp(firebaseConfig)
+const db = getFirestore(app)
+
+window.loadProductsFromFirebase = async function(){
+
+let list=[]
+
+const querySnapshot = await getDocs(collection(db,"products"))
+
+querySnapshot.forEach((doc)=>{
+list.push(doc.data())
+})
+
+window.productData=list
+
+if(window.setProducts){
+window.setProducts(list)
+}
+
+}
+
+</script>
+
+</body>
+</html>
